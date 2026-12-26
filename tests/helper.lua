@@ -15,7 +15,33 @@ function NewClient(opts)
     local client = { time = 1000, group = true, friends = {}, same = {}, events = {} }
     LibStub = nil
     dofile("Libs/LibStub/LibStub.lua")
-    Enum = { PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 } }
+    Enum = {
+        PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 },
+        CombatLogMessageOrder = { Newest = 0, Oldest = 1 },
+    }
+    COMBATLOG_FILTER_MINE, COMBATLOG_FILTER_MY_PET, COMBATLOG_FILTER_HOSTILE_UNITS = 0x511, 0x1111, 0x548
+    -- The game's own "My actions": the second part has no unit left in it.
+    Blizzard_CombatLog_CurrentSettings = {
+        filters = {
+            { sourceFlags = { [COMBATLOG_FILTER_MINE] = true } },
+            { destFlags = { [COMBATLOG_FILTER_MINE] = false, [COMBATLOG_FILTER_MY_PET] = false } },
+        },
+    }
+    -- The chat window of the combat log, which has the lines come only while it is up.
+    COMBATLOG = {
+        IsShown = function()
+            return client.logShown or false
+        end,
+    }
+    client.linesOn = false
+    C_CombatLog = {
+        AreFilteredEventsEnabled = function()
+            return client.linesOn
+        end,
+        SetFilteredEventsEnabled = function(on)
+            client.linesOn = on
+        end,
+    }
     issecretvalue = function(value)
         return value == SECRET
     end
@@ -81,6 +107,14 @@ function NewClient(opts)
     end
     function client:swing(hand)
         return self:fire("PLAYER_SWING", 2.4, hand or 0)
+    end
+    ---A line of the combat log, which an addon cannot read; an older one when the window fills itself.
+    function client:line(older)
+        if not self.linesOn then return self end
+        return self:fire("COMBAT_LOG_MESSAGE", SECRET, 1, 1, 1, older and 1 or 0)
+    end
+    function client:fight()
+        return self:fire("PLAYER_REGEN_DISABLED")
     end
     function client:cast()
         return self:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", 1)

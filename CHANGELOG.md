@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### MINOR 2
+
+- Knows spells that fly and damage over time in a group too, by the lines of the combat log, as long as its filter lets
+  only you (and your pet) through. With another filter it works as before.
+
 ### MINOR 1
 
 - Tells whether a hit or a heal was yours, by your swings and your casts.

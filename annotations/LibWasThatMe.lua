@@ -8,9 +8,19 @@
 ---@field at number when it last swung
 ---@field lag number how long after that its hit lands
 
----A hit that waits for a cast: what the addon passed along, by number.
+---A part of the combat log's filter: unit flag (or somebody's GUID) -> whether it lets them through.
+---@class LibWasThatMeFilter
+---@field sourceFlags? table<number|string, boolean>
+---@field destFlags? table<number|string, boolean>
+
+---What the combat log uses now.
+---@class LibWasThatMeLog
+---@field filters? table<number, LibWasThatMeFilter>
+
+---A hit that waits for a cast or a line: what the addon passed along, by number.
 ---@class LibWasThatMeRow
 ---@field at? number nil: it waits no more
+---@field logged? boolean it has a line in the combat log
 ---@field count number
 ---@field [number] any
 
@@ -29,5 +39,7 @@
 ---@field hands table<Enum.PlayerSwingType, LibWasThatMeHand>
 ---@field castAt number when you last cast
 ---@field learnedAt number
+---@field lineAt number when the last line of yours came
+---@field askedForLines? boolean the library had the game send them
 ---@field ears? Frame
 ---@field New fun(self: LibWasThatMe, told: fun(...: any)): LibWasThatMeAsker

@@ -230,7 +230,12 @@ describe("LibWasThatMe", function()
 
     it("listens only while an addon does", function()
         local other = client.lib:New(function() end)
-        assert.are.same({ PLAYER_SWING = true, UNIT_SPELLCAST_SUCCEEDED = "player" }, client.events)
+        assert.are.same({
+            PLAYER_SWING = true,
+            UNIT_SPELLCAST_SUCCEEDED = "player",
+            COMBAT_LOG_MESSAGE = true,
+            PLAYER_REGEN_DISABLED = true,
+        }, client.events)
         other:Start()
         wound()
         hits:Stop()
@@ -241,6 +246,105 @@ describe("LibWasThatMe", function()
         hits:Start()
         client:cast()
         assert.are.same({}, told, "what was waiting is gone")
+    end)
+
+    describe("knows by a line of the combat log", function()
+        local MINE, PET, ENEMY = 0x511, 0x1111, 0x548
+
+        it("what comes at a time of its own, with the line before or after it", function()
+            client:line()
+            assert.is_true(wound(FROST))
+            assert.is_true(hits:Hear("party1", "HEAL", HOLY))
+            client:wait(5)
+            assert.is_nil(wound(FROST))
+            assert.are.equal(2, #told)
+            client:line()
+            assert.are.equal(3, #told, "it was yours after all")
+            client:line()
+            assert.are.equal(3, #told, "told once")
+            client:wait(5)
+            assert.is_nil(wound(FROST), "that line was another hit's")
+            client:wait(0.2):line()
+            assert.are.equal(3, #told)
+        end)
+
+        it("only a hit or a heal: a miss has no line, but can still have a cast", function()
+            assert.is_nil(hits:Hear("target", "DODGE", 0))
+            client:line()
+            assert.are.equal(0, #told)
+            assert.is_nil(hits:Hear("target", "DODGE", 0))
+            client:cast()
+            assert.are.equal(2, #told)
+        end)
+
+        it("not by an old one that fills the window", function()
+            assert.is_nil(wound(FROST))
+            client:line(true)
+            assert.is_nil(wound(FROST))
+            assert.are.same({}, told)
+        end)
+
+        it("not when the player's filter lets others through", function()
+            local settings = Blizzard_CombatLog_CurrentSettings
+            local function proves(...)
+                settings.filters = { ... }
+                client:wait(5):line()
+                return wound(FROST) == true
+            end
+            assert.is_true(proves({ sourceFlags = { [MINE] = true, [PET] = true, [ENEMY] = false } }))
+            assert.is_false(proves({ sourceFlags = { [MINE] = true, [ENEMY] = true } }))
+            assert.is_false(proves({ sourceFlags = { [MINE] = true } }, { destFlags = { [MINE] = true } }))
+            assert.is_false(proves({ sourceFlags = { ["Player-1"] = true } }))
+            assert.is_false(proves({}))
+            assert.is_false(proves())
+            Blizzard_CombatLog_CurrentSettings = nil
+            client:wait(5):line()
+            assert.is_nil(wound(FROST))
+        end)
+    end)
+
+    describe("has the game send those lines", function()
+        it("in a group, from when you start or a fight does, until you stop", function()
+            assert.is_true(client.linesOn)
+            client.linesOn = false -- the player closed the window
+            client:fight()
+            assert.is_true(client.linesOn)
+            hits:Stop()
+            assert.is_false(client.linesOn)
+            client.group = false
+            hits:Start()
+            assert.is_false(client.linesOn, "alone all is yours")
+            client.group = true
+            client:fight()
+            assert.is_true(client.linesOn)
+        end)
+
+        it("not when they prove nothing", function()
+            hits:Stop()
+            Blizzard_CombatLog_CurrentSettings.filters[1].sourceFlags[0x548] = true
+            hits:Start()
+            client:fight()
+            assert.is_false(client.linesOn)
+        end)
+
+        it("and leaves them on for a window that is up, or for who had them on", function()
+            client.logShown = true
+            hits:Stop()
+            assert.is_true(client.linesOn)
+            client.logShown = false
+            hits:Start()
+            hits:Stop()
+            assert.is_true(client.linesOn)
+        end)
+    end)
+
+    it("listens to what is new when it takes over from an older copy", function()
+        client.events = { PLAYER_SWING = true }
+        LibStub.minors["LibWasThatMe-1.0"] = 1
+        LoadLibrary()
+        assert.is_true(client.events.COMBAT_LOG_MESSAGE)
+        client:line()
+        assert.is_true(wound(FROST))
     end)
 
     it("goes on with a newer copy: what it learned, and who listens", function()
