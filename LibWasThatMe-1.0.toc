@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: LibWasThatMe-1.0
+## Notes: Tells whether a hit on your target was yours, which the game does not say.
+## IconTexture: Interface\Icons\Ability_DualWield
+## Author: Langmans
+## Version: @project-version@
+## Category: Library
+## X-License: MIT
+
+Libs\LibStub\LibStub.lua
+lib.xml
