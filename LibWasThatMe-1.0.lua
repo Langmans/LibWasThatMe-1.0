@@ -25,14 +25,13 @@ local WAITING = 8 -- how many hits an addon can have waiting for a cast
 lib.askers = lib.askers or {}
 lib.castAt, lib.learnedAt = lib.castAt or 0, lib.learnedAt or 0
 -- Each hand's last swing, and how long after it the hit lands.
-lib.hands = lib.hands
-    or {
-        [Enum.PlayerSwingType.MainHand] = { at = 0, lag = 0.47 },
-        [Enum.PlayerSwingType.OffHand] = { at = 0, lag = 1.1 },
-        [Enum.PlayerSwingType.Ranged] = { at = 0, lag = 0.5 },
-    }
+lib.hands = lib.hands or {}
 lib.Asker = lib.Asker or {}
 local Asker, hands = lib.Asker, lib.hands
+local Hand = Enum.PlayerSwingType
+hands[Hand.MainHand] = hands[Hand.MainHand] or { at = 0, lag = 0.47 }
+hands[Hand.OffHand] = hands[Hand.OffHand] or { at = 0, lag = 1.1 }
+hands[Hand.Ranged] = hands[Hand.Ranged] or { at = 0, lag = 0.5 }
 Asker.__index = Asker
 
 ---Whether the client lets an addon look at a value.
@@ -54,7 +53,7 @@ end
 ---@return LibWasThatMeHand
 ---@return number off
 local function Nearest(now)
-    local nearest, off = hands[Enum.PlayerSwingType.MainHand], math.huge
+    local nearest, off = hands[Hand.MainHand], math.huge
     for _, hand in pairs(hands) do
         local far = math.abs(now - hand.at - hand.lag)
         if far < off then
