@@ -5,7 +5,7 @@
 -- All else comes at a time of its own. For that there is the combat log: its lines cannot be read, but with the filter
 -- "My actions" a line that comes is the word that something was yours.
 
-local MAJOR, MINOR = "LibWasThatMe-1.0", 2
+local MAJOR, MINOR = "LibWasThatMe-1.0", 3
 ---@type LibWasThatMe
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -144,7 +144,8 @@ end
 ---@return boolean
 local function CannotBe(unit, action, school)
     if CAST_ONLY[action] then return false end
-    if IsNo(UnitCanAttack("player", unit)) then return true end
+    -- Who just died of the hit can't be attacked any more either.
+    if IsNo(UnitCanAttack("player", unit)) and IsNo(UnitIsDead(unit)) then return true end
     local schools = SCHOOLS[UnitClassBase("player")]
     if not IsInGroup() or not schools or not school or school == 0 then return false end
     return bit.band(school, schools) == 0

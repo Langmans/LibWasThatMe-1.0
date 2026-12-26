@@ -201,6 +201,16 @@ describe("LibWasThatMe", function()
         assert.is_true(hits:Hear("party1", "HEAL", HOLY))
     end)
 
+    it("knows the hit that kills, though you can't attack the dead", function()
+        for _, dead in ipairs({ true, SECRET }) do
+            client.friends.target, client.dead.target = true, dead
+            assert.is_nil(wound(FROST), "somebody else's, or yours")
+            client:cast()
+            assert.is_true(wound(FROST))
+            client:wait(20)
+        end
+    end)
+
     it("says no to a school your class does not have", function()
         setup({ class = "PALADIN" })
         client:cast()

@@ -23,7 +23,7 @@ swing, when you cast, and **that** a line came.
 | a hit or a heal that comes later, like an arrow, a bolt or damage over time | a line of yours comes in the combat log at the same moment |
 | anything, while you are not in a group | always |
 
-And it is **not** yours when it is damage on somebody you cannot attack, or, in a group, damage of a school your class
+And it is **not** yours when it is damage on somebody alive you cannot attack, or, in a group, damage of a school your class
 does not have: frost from a paladin.
 
 What it cannot do:
@@ -85,7 +85,7 @@ In `.pkgmeta`:
 externals:
   Libs/LibWasThatMe-1.0:
     url: https://github.com/Langmans/LibWasThatMe-1.0.git
-    tag: 2
+    tag: 3
 ```
 
 and include `Libs\LibWasThatMe-1.0\lib.xml` after LibStub. The `.toc` also lets it

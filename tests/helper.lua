@@ -12,7 +12,7 @@ SECRET = {}
 ---@param opts { class: string? }?
 ---@return table
 function NewClient(opts)
-    local client = { time = 1000, group = true, friends = {}, same = {}, events = {} }
+    local client = { time = 1000, group = true, friends = {}, dead = {}, same = {}, events = {} }
     LibStub = nil
     dofile("Libs/LibStub/LibStub.lua")
     Enum = {
@@ -59,6 +59,9 @@ function NewClient(opts)
         assert(unit == "player")
         if client.friends[other] == SECRET then return SECRET end
         return not client.friends[other]
+    end
+    UnitIsDead = function(unit)
+        return client.dead[unit] or false
     end
     UnitIsUnit = function(unit, other)
         assert(other == "target")
