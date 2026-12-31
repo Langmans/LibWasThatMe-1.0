@@ -10,7 +10,7 @@ the lines of the combat log are hidden from addons. This library works it out fr
 swing, when you cast, and **that** a line came.
 
 > [!NOTE]
-> **Inspiration:** Lightsworn's Combat Tracker, whose bars react to your own hits. The times come from what the authors of
+> **Inspiration:** Lightwork's Combat Tracker, whose bars react to your own hits. The times come from what the authors of
 > Hekili Forever measured and wrote down; there is no code of theirs in here.
 
 ## How it knows
